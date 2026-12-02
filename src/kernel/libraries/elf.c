@@ -31,6 +31,44 @@ bool check_elf_validity(void* elf_ptr) {
 		}
 	}
 
-	// NOT FINISHED
 	return true;
+}
+
+bool map_elf(void* elf_ptr, uint64_t elf_size) {
+	if (!check_elf_validity) {
+		return false; // It's invalid
+	}
+
+	uint64_t prgm_header_table =  get_prgm_header_table(elf_ptr);
+	if (prgm_header_table > elf_size) {
+		return false; // The elf is invalid
+	}
+
+	// Check the entry point for the caller
+	if (get_entry_point(elf_ptr) > elf_size) {
+		return false; // Guess what! It's Invalid!!
+	}
+
+	uint8_t* elf_8 = elf_ptr;
+	uint16_t count = (uint16_t) elf_8[56];
+	uint16_t size = (uint16_t) elf_8[54];
+
+	if (count > 64) {
+		return false; // WE WILL NOT LOAD THIS MOTHERFUCKER!
+	}
+	if (size != 56) {
+		return false; // I refuse. No.
+	}
+
+	
+}
+
+uint64_t get_prgm_header_table(void* elf_ptr) {
+	uint8_t* elf = elf_ptr;
+	return (uint64_t) elf[32];
+}
+
+uint64_t get_entry_point(void* elf_ptr) {
+	uint8_t* elf = elf_ptr;
+	return (uint64_t) elf[24];
 }

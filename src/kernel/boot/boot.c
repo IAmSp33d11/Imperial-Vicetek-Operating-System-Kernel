@@ -113,10 +113,12 @@ void bootup(void) {
 
 
     void* init_addr;
+    uint64_t init_size;
     for (uint64_t i = 0; i < module_request.response->module_count; i++) {
         struct limine_file *file = module_request.response->modules[i];
         if (strcmp(file->path, "INIT")) {
             init_addr = file->address;
+            init_size = file->size;
             continue;
         }
     }
