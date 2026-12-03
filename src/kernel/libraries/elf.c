@@ -60,7 +60,26 @@ bool map_elf(void* elf_ptr, uint64_t elf_size) {
 		return false; // I refuse. No.
 	}
 
-	
+	// I can now officially type using þorn. :3 (2026-12-02)
+
+	// Also we can start on the program header mapping now! :3
+
+	uint8_t* prgm_header_table_ptr = (uint8_t*) (((uint64_t) elf_ptr) + prgm_header_table);
+	for (int i = 0; i < size; i++) {
+		uint32_t type = (uint32_t) prgm_header_table_ptr[0];
+		if (type == 0) {
+			continue;
+		}
+		if (type != 1) { // Not supported, likely will never be supported in kernel mode.
+			return false;
+		}
+		uint32_t flags = (uint32_t) prgm_header_table_ptr[4]; // Flags, 1 = executable, 2 = writable, 4 = readable
+		uint64_t offset = (uint64_t) prgm_header_table_ptr[8]; // Offset in the file
+		uint64_t virt_addr = (uint64_t) prgm_header_table_ptr[16]; // Where in virtual memory to place it
+		uint64_t size_file = (uint64_t) prgm_header_table_ptr[32]; // Size of the segment in file
+		uint64_t size_mem = (uint64_t) prgm_header_table_ptr[40]; // Size of the segment in memory
+		uint64_t alignment = (uint64_t) prgm_header_table_ptr[48]; // We should pay attention to this one and align it to that much.
+	}
 }
 
 uint64_t get_prgm_header_table(void* elf_ptr) {
