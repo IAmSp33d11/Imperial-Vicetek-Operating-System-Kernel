@@ -2,6 +2,8 @@
 // Handles the loading of elf files, and by extension, init.
 #include <elf.h> // Literally defined by this file
 #include <serial.h> // For debugging
+#include <mem.h> // for map_elf()'s alloc() calls
+#include <paging.h> // For map_elf()'s map_page() calls
 
 bool check_elf_validity(void* elf_ptr) {
 	{
@@ -34,7 +36,7 @@ bool check_elf_validity(void* elf_ptr) {
 	return true;
 }
 
-bool map_elf(void* elf_ptr, uint64_t elf_size) {
+bool map_elf(void* elf_ptr, uint64_t elf_size, void* page_map) {
 	if (!check_elf_validity) {
 		return false; // It's invalid
 	}
@@ -65,6 +67,8 @@ bool map_elf(void* elf_ptr, uint64_t elf_size) {
 	// Also we can start on the program header mapping now! :3
 
 	uint8_t* prgm_header_table_ptr = (uint8_t*) (((uint64_t) elf_ptr) + prgm_header_table);
+
+	uint64_t size_file = (uint64_t) prgm_header_table_ptr[32]; // Size of the segment in file
 	for (int i = 0; i < size; i++) {
 		uint32_t type = (uint32_t) prgm_header_table_ptr[0];
 		if (type == 0) {
@@ -76,9 +80,15 @@ bool map_elf(void* elf_ptr, uint64_t elf_size) {
 		uint32_t flags = (uint32_t) prgm_header_table_ptr[4]; // Flags, 1 = executable, 2 = writable, 4 = readable
 		uint64_t offset = (uint64_t) prgm_header_table_ptr[8]; // Offset in the file
 		uint64_t virt_addr = (uint64_t) prgm_header_table_ptr[16]; // Where in virtual memory to place it
-		uint64_t size_file = (uint64_t) prgm_header_table_ptr[32]; // Size of the segment in file
 		uint64_t size_mem = (uint64_t) prgm_header_table_ptr[40]; // Size of the segment in memory
-		uint64_t alignment = (uint64_t) prgm_header_table_ptr[48]; // We should pay attention to this one and align it to that much.
+		// uint64_t alignment = (uint64_t) prgm_header_table_ptr[48]; //  I just realized this is completely pointless :sob:
+
+		uint64_t pages_needed = (size_mem + 4095) / 4096; // magic number :3
+		struct allocated_pages* pages = alloc(pages_needed, false);
+		for (int j = 0; j < pages_needed; j++) {
+			// TODO: Finish Tommorow
+			// map_page(page_map, virt_addr + (4096 * j), pages->pages[j], )
+		}
 	}
 }
 
